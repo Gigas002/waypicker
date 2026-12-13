@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- waypicker on KWin (`kwin`): a point off every output fails with "no output has the point"
+  and exit code 1, as on other compositors; it printed KWin's transparent black (`#000000`)
+  and exited 0.
+
 ## [0.1.1] - 2026-12-13
 
 ### Fixed
