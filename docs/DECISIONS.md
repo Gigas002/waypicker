@@ -92,3 +92,16 @@ older entries stay as they were written. The deploy workflows moved as they were
 **Decision** (mine): `scripts/check_crates.py` checks the use of crates the rules table
 names but another repository holds (the waycapture crates) like a member's, so the
 dependency rules still hold across repositories.
+
+## 2026-12-14 waypicker on KWin captures the whole output
+
+KWin blurs behind translucent windows from the pixels it captures, so a 1x1 `CaptureArea`
+under a blurred window came back in other colors than the screen shows (`#1f5093` against
+`#24539a` on a real Plasma 6.8.4 session), and only an area of about 200x200 converged.
+
+**Decision** (mine): `KWinSource` captures the output that has the point
+(`CaptureScreen`) and converts only that pixel's four bytes, so the color is the one on
+screen whatever the blur's radius. It costs a whole output's image a pick: 2.9 ms and
+5.3 MB before, 13.1 ms and 13.4 MB after (`scripts/measure.py -n 30`, 1920x1080), nothing
+for one pick a click. The Wayland path is unchanged: it captures whole outputs already.
+

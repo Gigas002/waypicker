@@ -1,7 +1,9 @@
 //! The [`PixelSource`] over KWin's ScreenShot2 (`waycapture-kwin`), on KDE.
 
-use waycapture_core::{EmbeddedRegion, LogicalRegion, OutputInfo, Position, Region, Size};
-use waycapture_kwin::{KWin, Target};
+use waycapture_core::{
+    EmbeddedRegion, Frame, LogicalRegion, OutputInfo, Position, Region, Size, Transform,
+};
+use waycapture_kwin::{KWin, Shot, Target};
 use waypicker_core::{Color, PixelSource};
 
 use crate::Error;
@@ -40,8 +42,13 @@ impl KWinSource {
     }
 }
 
-/// The area of the logical pixel `point`, when an output has it.
-pub(crate) fn area(point: Position, outputs: &[OutputInfo]) -> Result<Region, Error> {
+/// The output that has `point`, and what to ask KWin for: that whole output. KWin blurs
+/// behind translucent windows from what it captures, so a small area under one comes back
+/// in other colors than the screen shows; the output's own image is what is on screen.
+pub(crate) fn request(
+    point: Position,
+    outputs: &[OutputInfo],
+) -> Result<(&OutputInfo, Target), Error> {
     let at = LogicalRegion {
         inner: Region {
             position: point,
@@ -51,14 +58,35 @@ pub(crate) fn area(point: Position, outputs: &[OutputInfo]) -> Result<Region, Er
             },
         },
     };
-    if outputs
+    let output = outputs
         .iter()
-        .any(|output| EmbeddedRegion::new(at, output.logical_region).is_some())
-    {
-        Ok(at.inner)
-    } else {
-        Err(Error::NoOutputAt(point))
-    }
+        .find(|output| EmbeddedRegion::new(at, output.logical_region).is_some())
+        .ok_or(Error::NoOutputAt(point))?;
+    Ok((output, Target::Screen(output.name.clone())))
+}
+
+/// The byte offset in `shot` (an image of `output` at its own resolution) of the top-left
+/// physical pixel of the logical pixel `point`.
+pub(crate) fn offset(point: Position, output: &OutputInfo, shot: &Shot) -> Option<usize> {
+    let region = output.logical_region.inner;
+    let physical = |at: i32, from: i32, logical: u32, pixels: u32| {
+        let at = u64::try_from(i64::from(at) - i64::from(from)).ok()?;
+        let pixel = at * u64::from(pixels) / u64::from(logical.max(1));
+        (pixel < u64::from(pixels)).then_some(usize::try_from(pixel).ok()?)
+    };
+    let x = physical(
+        point.x,
+        region.position.x,
+        region.size.width,
+        shot.size.width,
+    )?;
+    let y = physical(
+        point.y,
+        region.position.y,
+        region.size.height,
+        shot.size.height,
+    )?;
+    Some(y * shot.stride + x * 4)
 }
 
 impl PixelSource for KWinSource {
@@ -67,13 +95,25 @@ impl PixelSource for KWinSource {
     /// The logical pixel at `point`, at the output's resolution: the top-left physical
     /// pixel of it.
     fn pixel(&mut self, point: Position) -> Result<Color, Error> {
-        let region = area(point, &self.outputs)?;
-        let pixels = self
-            .kwin
-            .capture(&Target::Area(region), false)?
-            .into_frame(LogicalRegion { inner: region })
-            .into_pixels()
-            .map_err(waycapture_wayland::Error::from)?;
-        first_pixel(pixels.color, &pixels.data).ok_or(Error::Empty(point))
+        let (output, target) = request(point, &self.outputs)?;
+        let shot = self.kwin.capture(&target, false)?;
+        let at = offset(point, output, &shot).ok_or(Error::Empty(point))?;
+        let bytes = shot.data.get(at..at + 4).ok_or(Error::Empty(point))?;
+        // Only this pixel is converted, not the whole output.
+        let pixel = Frame {
+            format: shot.format,
+            size: Size {
+                width: 1,
+                height: 1,
+            },
+            stride: 4,
+            transform: Transform::Normal,
+            logical_region: LogicalRegion::default(),
+            crop: None,
+            data: bytes.to_vec(),
+        }
+        .into_pixels()
+        .map_err(waycapture_wayland::Error::from)?;
+        first_pixel(pixel.color, &pixel.data).ok_or(Error::Empty(point))
     }
 }
