@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-14
+
+### Fixed
+
+- waypicker on KWin (`kwin`): a point off every output fails with "no output has the point"
+  and exit code 1, as on other compositors; it printed KWin's transparent black (`#000000`)
+  and exited 0.
+- waypicker on KWin (`kwin`): the color under a translucent, blurred window is the one on
+  screen; KWin blurs from what it captures, so the 1x1 area waypicker asked for came back
+  in other colors (`#1f5093` where the screen showed `#24539a`). It captures the point's
+  output now.
+
 ## [0.1.1] - 2026-12-13
 
 ### Fixed
