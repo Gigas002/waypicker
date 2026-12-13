@@ -1,0 +1,34 @@
+[workspace]
+resolver = "3"
+members = [
+	"crates/waypicker-core",
+	"crates/waypicker-app",
+	"crates/waypicker",
+]
+
+[workspace.package]
+authors = ["Shinyzenith <https://aakash.is-a.dev>"]
+homepage = "https://waycrate.github.io"
+description = "Color picker for Wayland compositors implementing ext-image-copy-capture-v1."
+keywords = ["screenshot", "wayland", "wlroots", "wayshot"]
+repository = "https://github.com/gigas002/waypicker"
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+waycapture-core = { version = "0.1.0", git = "https://github.com/gigas002/waycapture", branch = "master" }
+waycapture-kwin = { version = "0.1.0", git = "https://github.com/gigas002/waycapture", branch = "master" }
+waycapture-wayland = { version = "0.1.0", git = "https://github.com/gigas002/waycapture", branch = "master", default-features = false }
+waypicker-app = { version = "0.1.0", path = "./crates/waypicker-app" }
+waypicker-core = { version = "0.1.0", path = "./crates/waypicker-core" }
+clap = { version = "4.6", features = ["derive"] }
+thiserror = "2"
+
+[workspace.lints.rust]
+missing_docs = "warn"
+# Denied, not forbidden: mapping SHM frames, EGL/GL FFI, and fork for the notification
+# daemon need localized `unsafe` blocks allowed at their call sites.
+unsafe_code = "deny"
+
+[profile.release]
+strip = true

@@ -1,0 +1,94 @@
+# Decisions
+
+Why wayshot is the way it is. One entry per decision: dependencies above all
+(ARCHITECTURE.md §10.2), but also layouts, formats and trade-offs a newcomer would
+question. Newest last. When a decision is reversed, add a new entry and point the old one
+to it; don't delete history.
+
+Format:
+
+```markdown
+## <YYYY-MM-DD> <short title>
+
+**Decision**: <what>. **Why**: <the reason, the constraint>. **Alternatives**: <what else
+was considered, and why not>. **Cost**: <weight, binary size, lock-in>, if any.
+```
+
+---
+
+## 2026-12-08 Drop Nix flake, packaging, and CI workflow
+
+**Decision** (the user): remove `flake.nix`, `flake.lock`, `nix/` (`package.nix`,
+`shell.nix`, `module.nix`, `INSTALL.md`), and `.github/workflows/nix.yml`. **Why**: avoids
+maintaining Nix packaging, modules, and CI checks in-repo alongside upstream nixpkgs.
+**Alternatives**: keeping `nix/` and `nix.yml` in-repo. **Cost**: Nix users build from
+nixpkgs or Cargo directly.
+
+## 2026-12-12 Next 2 (split to the spec): what the user settled
+
+**Decision** (the user, QA selector, crates/README.md Next 2):
+- Next 2 ends with three `EXCEPTIONS.toml` entries left, each naming the step that removes
+  it: `waycapture-kwin` missing (Next 5), `gl` and `r-egl-wayland` in the EGL code (Next 4)
+  and `waycast-vulkan` missing (added only if needed).
+- `waypicker [-f plain|hex|hexalpha|rgb|rgba|hsl] [X,Y]`: the old `wayshot --color`
+  formats; the point comes from the argument, or from stdin without one
+  (`waysip -p | waypicker`).
+- `waycast-pipewire` passes dmabufs through untouched and, when the compositor offers only
+  shm, publishes the shm frames as PipeWire memfd buffers, never converted.
+- waypicker, wayfreeze and waycast get a README and `--help`; no man pages or completions.
+- Every crate is version 0.1.0, wayshot and waysip included, although crates.io has
+  wayshot 1.7.1 and waysip 0.7.0: publishing isn't planned for now.
+- The family keeps the name `waycast` though crates.io's `waycast` is an unrelated crate.
+- The deploy workflows are left as they are (the repository is split later), though
+  `deploy_wayshot.yml` publishes only `wayshot`.
+**Why**: the user's answers.
+**Cost**: `cargo install wayshot` / `waysip` keep installing the published 1.7.1 / 0.7.0;
+`deploy_wayshot.yml` can't release until it publishes `wayshot-core` and `wayshot-app`
+first; waycast needs another crates.io name before it is ever published.
+
+## 2026-12-13 At most two GPU-rendered sways run at once in live tests
+
+**Decision** (the user's, QA selector): the test harness serializes GPU sways through
+machine-wide lock files (`GPU_SLOTS` = 2), on top of the one-sway-per-two-CPUs slots.
+**Why**: a stress run starting about 100 GPU sways at once crashed the NVIDIA GPU
+(`NV_ERR_RESET_REQUIRED`, a reboot to recover). **Alternatives**: stress without GPU tests
+(no flakiness check for them); no change (the crash can recur). **Cost**: GPU tests queue,
+so stress runs take a few minutes longer.
+
+## 2026-12-13 Capturing all outputs at once: measured, not adopted
+
+**Decision** (mine, Next 3): `capture_frames` keeps capturing one output after another.
+**Why**: a version with one event queue per output (every session asked for its
+constraints, then every frame captured, then all awaited) made no difference on a
+private headless sway, 1920x1080 outputs, `screenshot_all` (`scripts/measure.py`):
+1 output 78.3 → 78.2 ms (5 shots), 4 outputs pixman 121.1 → 120.4 ms, 4 outputs GPU
+104.9 → 103.4 ms; per shot 24.8 → 24.4 ms. The time is the compositor copying pixels on
+its one thread, which overlapping requests can't shorten. **Alternatives**: keep it for
+compositors that hold a capture until the output's next vblank (not measurable here).
+**Cost**: none; it can come back with numbers from such a compositor.
+
+## 2026-12-13 waypicker on KDE: as wayshot
+
+**Decision** (mine, Next 6): waypicker-app's `SystemSource` falls back to `KWinSource`
+(a 1x1 `CaptureArea` at native resolution, its top-left pixel read) exactly as wayshot's
+`SystemBackend` does. **Verified**: the `waypicker` binary on a headless KWin 6.8.4 prints
+`#000000` for the empty screen: that proves the path and the read, not colors (a headless
+KWin shows no window for the test to color; the color conversion is the one the Wayland
+tests check).
+
+## 2026-12-13 Its own repository
+
+**Decisions** (the user's, in a QA): each family moved from the monorepo (wayshot's
+`experimental/monorepo`, 598cf66) to its own repository under github.com/gigas002:
+waycapture, waycast, wayfreeze and waypicker on `master`, wayshot and waysip on
+`experimental/ng`. Each starts with one import commit; the history stays in the monorepo
+branch, which is kept. The other families use waycapture as a git dependency on its
+`master` branch, pinned by `Cargo.lock`, until it is on crates.io. Each repository has its
+own copy of the tooling and agent docs, adapted to its crates; CHANGELOG, DECISIONS and
+AUDIT were split by family (an entry naming no family went to every repository), and
+older entries stay as they were written. The deploy workflows moved as they were
+(wayshot's and waycapture's) and are not fixed yet.
+
+**Decision** (mine): `scripts/check_crates.py` checks the use of crates the rules table
+names but another repository holds (the waycapture crates) like a member's, so the
+dependency rules still hold across repositories.
