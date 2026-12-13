@@ -1,6 +1,6 @@
 [package]
 name = "waypicker"
-description = "Print the color of a pixel on a Wayland desktop"
+description.workspace = true
 version.workspace = true
 authors.workspace = true
 edition.workspace = true
