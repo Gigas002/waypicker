@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-13
+
+### Fixed
+
+- waypicker: the binary's crate takes its description from the workspace, so Cargo no longer warns about an unused `workspace.package.description`.
+
+## [0.1.0] - 2026-12-13
+
 ### Added
 
 - waypicker: `kwin` feature, pixels on KDE through KWin's ScreenShot2 when the compositor
