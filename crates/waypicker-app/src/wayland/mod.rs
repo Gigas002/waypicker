@@ -1,7 +1,7 @@
 //! The [`PixelSource`] over `waycapture-wayland`.
 
 use waycapture_core::{ColorFormat, LogicalRegion, Position, Region, Size};
-use waycapture_wayland::WayshotConnection;
+use waycapture_wayland::CaptureConnection;
 use waypicker_core::{Color, PixelSource};
 
 use crate::Error;
@@ -12,19 +12,19 @@ mod tests;
 /// Reads pixels from the compositor of `WAYLAND_DISPLAY` over `ext-image-copy-capture`.
 #[derive(Debug)]
 pub struct WaylandSource {
-    conn: WayshotConnection,
+    conn: CaptureConnection,
 }
 
 impl WaylandSource {
     /// Connects to the compositor and lists its outputs.
     pub fn connect() -> Result<Self, Error> {
         Ok(Self {
-            conn: WayshotConnection::new()?,
+            conn: CaptureConnection::new()?,
         })
     }
 
     /// Reads over an existing connection (a test compositor's, for one).
-    pub fn new(conn: WayshotConnection) -> Self {
+    pub fn new(conn: CaptureConnection) -> Self {
         Self { conn }
     }
 }
