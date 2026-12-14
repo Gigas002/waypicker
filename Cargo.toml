@@ -21,7 +21,7 @@ waycapture-kwin = { version = "0.1.0", git = "https://github.com/gigas002/waycap
 waycapture-wayland = { version = "0.1.0", git = "https://github.com/gigas002/waycapture", branch = "master", default-features = false }
 waypicker-app = { version = "0.1.2", path = "./crates/waypicker-app" }
 waypicker-core = { version = "0.1.2", path = "./crates/waypicker-core" }
-clap = { version = "4.6", features = ["derive"] }
+clap = { version = "4", features = ["derive"] }
 thiserror = "2"
 
 [workspace.lints.rust]
