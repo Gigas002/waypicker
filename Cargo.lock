@@ -812,7 +812,7 @@ dependencies = [
 
 [[package]]
 name = "waypicker"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "clap",
  "thiserror",
@@ -823,7 +823,7 @@ dependencies = [
 
 [[package]]
 name = "waypicker-app"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "thiserror",
  "waycapture-core",
@@ -834,7 +834,7 @@ dependencies = [
 
 [[package]]
 name = "waypicker-core"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "thiserror",
  "waycapture-core",
