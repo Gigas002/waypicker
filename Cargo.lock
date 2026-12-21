@@ -657,7 +657,7 @@ dependencies = [
 [[package]]
 name = "waycapture-core"
 version = "0.2.0"
-source = "git+https://github.com/gigas002/waycapture?branch=master#94f93852db6ca899f8844288b92441f81bee77a6"
+source = "git+https://github.com/gigas002/waycapture?branch=master#cebb1a858d20d76c3f1c6853e4f763c49fb725e5"
 dependencies = [
  "thiserror",
 ]
@@ -665,7 +665,7 @@ dependencies = [
 [[package]]
 name = "waycapture-kwin"
 version = "0.2.0"
-source = "git+https://github.com/gigas002/waycapture?branch=master#94f93852db6ca899f8844288b92441f81bee77a6"
+source = "git+https://github.com/gigas002/waycapture?branch=master#cebb1a858d20d76c3f1c6853e4f763c49fb725e5"
 dependencies = [
  "tempfile",
  "thiserror",
@@ -676,7 +676,7 @@ dependencies = [
 [[package]]
 name = "waycapture-wayland"
 version = "0.2.0"
-source = "git+https://github.com/gigas002/waycapture?branch=master#94f93852db6ca899f8844288b92441f81bee77a6"
+source = "git+https://github.com/gigas002/waycapture?branch=master#cebb1a858d20d76c3f1c6853e4f763c49fb725e5"
 dependencies = [
  "memmap2",
  "smithay-client-toolkit",
